@@ -114,6 +114,7 @@ namespace JOYSTICK
     // Motion sensor properties
     std::string m_motionPath;
     int m_motionFd = -1;
+    bool m_motionPermissionDenied = false;
     std::chrono::steady_clock::time_point m_created;
     std::chrono::steady_clock::time_point m_nextMotionSearch;
     bool m_motionReported = false;

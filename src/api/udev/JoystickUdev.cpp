@@ -353,12 +353,17 @@ void CJoystickUdev::FindMotionSensor(udev_device* dev)
 
 bool CJoystickUdev::OpenMotionSensor()
 {
+  m_motionPermissionDenied = false;
   if (m_motionPath.empty())
     return false;
 
   m_motionFd = open(m_motionPath.c_str(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
   if (m_motionFd < 0)
+  {
+    const int error = errno;
+    m_motionPermissionDenied = error == EACCES || error == EPERM;
     return false;
+  }
 
   // An axis the sensor lacks keeps a resolution of 0: the DualShock 3's has no gyroscope
   bool hasAxis = false;
@@ -401,8 +406,15 @@ void CJoystickUdev::ScanMotionEvents()
   if (m_motionFd < 0)
   {
     const auto now = std::chrono::steady_clock::now();
-    if (m_syspath.empty() || now - m_created > MOTION_SENSOR_SEARCH_TIME ||
-        now < m_nextMotionSearch)
+    if (now - m_created > MOTION_SENSOR_SEARCH_TIME)
+    {
+      if (std::exchange(m_motionPermissionDenied, false))
+        esyslog("[udev]: Permission denied opening motion sensor %s. "
+                "See 'Linux motion sensor permissions' in the peripheral.joystick README.",
+                m_motionPath.c_str());
+      return;
+    }
+    if (m_syspath.empty() || now < m_nextMotionSearch)
       return;
 
     m_nextMotionSearch = now + MOTION_SENSOR_SEARCH_INTERVAL;
