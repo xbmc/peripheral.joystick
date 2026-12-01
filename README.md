@@ -6,6 +6,32 @@
 
 This add-on provides joystick drivers and button mapping services for Kodi. It uses the Peripheral API added to Kodi as part of [PR 8807](https://github.com/xbmc/xbmc/pull/8807).
 
+## Linux motion sensor permissions
+
+On some Linux distributions, Kodi can read a controller's buttons and sticks
+while its accelerometer and gyroscope are unavailable. Linux exposes motion
+through a separate input event device, which may have different permissions
+from the joystick. See [systemd issue #17691](https://github.com/systemd/systemd/issues/17691).
+
+To grant the active local session access to motion sensors on controllers
+using the PlayStation, Sony, or Nintendo drivers, create
+`/etc/udev/rules.d/70-kodi-controller-motion.rules` with the following rule.
+
+```udev
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_ACCELEROMETER}=="1", DRIVERS=="playstation|sony|nintendo", TAG+="uaccess"
+```
+
+Reload the rules and apply them to connected input devices with these commands.
+
+```sh
+sudo udevadm control --reload-rules
+sudo udevadm trigger --subsystem-match=input --action=change --settle
+```
+
+If motion is still unavailable, reconnect the controller or restart Kodi.
+The `uaccess` tag grants access to the active local session. Headless
+installations may need separate permissions for the account that runs Kodi.
+
 ## Building
 
 Building this add-on requires Kodi's internal CMake-based build system for binary add-ons. If you are cross-compiling or just packaging the add-on, it is recommended that you use the Makefile provided with Kodi.
