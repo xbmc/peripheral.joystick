@@ -12,7 +12,6 @@ ExternalProject_Add(
                             --enable-static
                             --disable-shared
                             --with-pic
-                            --enable-introspection=no
                             --disable-programs
                             --disable-blkid
                             --disable-selinux
