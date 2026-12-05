@@ -187,7 +187,7 @@ void CJoystickInterfaceUdev::MonitorThreadProcess()
 
 bool CJoystickInterfaceUdev::ScanForJoysticks(JoystickVector& joysticks)
 {
-  std::lock_guard<std::mutex> lock(m_udevMutex);
+  std::unique_lock<std::mutex> lock(m_udevMutex);
 
   if (!m_udev)
     return false;
@@ -195,6 +195,10 @@ bool CJoystickInterfaceUdev::ScanForJoysticks(JoystickVector& joysticks)
   struct udev_enumerate* enumerate = udev_enumerate_new(m_udev);
   if (enumerate == nullptr)
   {
+    // Deinitialize() joins the monitor thread, which may be waiting for this
+    // mutex, and takes it itself once the thread is gone
+    lock.unlock();
+
     Deinitialize();
     return false;
   }
