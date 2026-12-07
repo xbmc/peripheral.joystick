@@ -17,6 +17,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <libudev.h>
+#include <mutex>
 #include <poll.h>
 #include <sys/eventfd.h>
 #include <unistd.h>
@@ -100,6 +101,8 @@ void CJoystickInterfaceUdev::Deinitialize()
     m_stopFd = -1;
   }
 
+  std::lock_guard<std::mutex> lock(m_udevMutex);
+
   if (m_udev_mon)
   {
     udev_monitor_unref(m_udev_mon);
@@ -151,7 +154,10 @@ void CJoystickInterfaceUdev::MonitorThreadProcess()
 
     bool bChanged = false;
 
-    // Drain all queued events
+    // Drain all queued events. The poll() above deliberately happens outside the
+    // lock so a scan is never blocked waiting for a hotplug event to arrive.
+    std::unique_lock<std::mutex> lock(m_udevMutex);
+
     struct udev_device *dev;
     while ((dev = udev_monitor_receive_device(m_udev_mon)) != nullptr)
     {
@@ -169,6 +175,8 @@ void CJoystickInterfaceUdev::MonitorThreadProcess()
       udev_device_unref(dev);
     }
 
+    lock.unlock();
+
     if (bChanged)
     {
       CJoystickManager::Get().SetChanged(true);
@@ -179,6 +187,8 @@ void CJoystickInterfaceUdev::MonitorThreadProcess()
 
 bool CJoystickInterfaceUdev::ScanForJoysticks(JoystickVector& joysticks)
 {
+  std::lock_guard<std::mutex> lock(m_udevMutex);
+
   if (!m_udev)
     return false;
 
@@ -197,7 +207,10 @@ bool CJoystickInterfaceUdev::ScanForJoysticks(JoystickVector& joysticks)
   {
     const char* name = udev_list_entry_get_name(item);
     struct udev_device* dev = udev_device_new_from_syspath(m_udev, name);
-    const char*  devnode = udev_device_get_devnode(dev);
+    if (dev == nullptr)
+      continue;
+
+    const char* devnode = udev_device_get_devnode(dev);
 
     if (devnode != nullptr)
     {
