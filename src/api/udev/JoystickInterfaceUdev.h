@@ -31,6 +31,7 @@
 #include "api/IJoystickInterface.h"
 
 #include <atomic>
+#include <mutex>
 #include <thread>
 
 struct udev;
@@ -61,6 +62,14 @@ namespace JOYSTICK
 
     udev*         m_udev;
     udev_monitor* m_udev_mon;
+
+    /*!
+     * \brief Serialises access to the udev context
+     *
+     * libudev is not thread-safe for concurrent use of a single udev context,
+     * and the monitor thread and the scanning thread share this one.
+     */
+    std::mutex m_udevMutex;
 
     int m_stopFd{-1}; //!< eventfd used to wake the monitor thread on shutdown
     std::thread m_monitorThread;
