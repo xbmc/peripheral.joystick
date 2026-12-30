@@ -700,6 +700,33 @@
             <feature name="triangle" button="3"/>
             <feature name="up" axis="-7"/>
         </controller>
+        <controller id="game.controller.psvita">
+            <feature name="circle" button="1"/>
+            <feature name="cross" button="0"/>
+            <feature name="down" axis="+7"/>
+            <feature name="l" button="4"/>
+            <feature name="left" axis="-6"/>
+            <feature name="leftstick">
+                <up axis="-1"/>
+                <down axis="+1"/>
+                <right axis="+0"/>
+                <left axis="-0"/>
+            </feature>
+            <feature name="ps" button="8"/>
+            <feature name="r" button="5"/>
+            <feature name="right" axis="+6"/>
+            <feature name="rightstick">
+                <up axis="-4"/>
+                <down axis="+4"/>
+                <right axis="+3"/>
+                <left axis="-3"/>
+            </feature>
+            <feature name="select" button="6"/>
+            <feature name="square" button="2"/>
+            <feature name="start" button="7"/>
+            <feature name="triangle" button="3"/>
+            <feature name="up" axis="-7"/>
+        </controller>
         <controller id="game.controller.remote">
             <feature name="back" button="1"/>
             <feature name="down" axis="+7"/>
