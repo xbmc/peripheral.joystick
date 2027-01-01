@@ -1092,5 +1092,35 @@
             <feature name="yright" axis="+3"/>
             <feature name="yup" axis="-4"/>
         </controller>
+        <controller id="game.controller.xbox">
+            <feature name="a" button="0"/>
+            <feature name="b" button="1"/>
+            <feature name="back" button="6"/>
+            <feature name="black" button="5"/>
+            <feature name="down" axis="+7"/>
+            <feature name="left" axis="-6"/>
+            <feature name="leftstick">
+                <up axis="-1"/>
+                <down axis="+1"/>
+                <right axis="+0"/>
+                <left axis="-0"/>
+            </feature>
+            <feature name="leftthumb" button="9"/>
+            <feature name="lefttrigger" axis="+2"/>
+            <feature name="right" axis="+6"/>
+            <feature name="rightstick">
+                <up axis="-4"/>
+                <down axis="+4"/>
+                <right axis="+3"/>
+                <left axis="-3"/>
+            </feature>
+            <feature name="rightthumb" button="10"/>
+            <feature name="righttrigger" axis="+5"/>
+            <feature name="start" button="7"/>
+            <feature name="up" axis="-7"/>
+            <feature name="white" button="4"/>
+            <feature name="x" button="2"/>
+            <feature name="y" button="3"/>
+        </controller>
     </device>
 </buttonmap>
